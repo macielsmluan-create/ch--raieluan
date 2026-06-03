@@ -1,0 +1,1793 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head><base href="https://d16ilfvy4mv02r.cloudfront.net/workspaces/gjP0gTEPxWMwIPUx7OFWHhuvmXdpoP1R/7d364bac-58dc-4ae5-a3f9-ee3fd53d50f9/files/">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>ListaFácil — Listas Colaborativas</title>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<style>
+  :root {
+    --primary: #6C63FF;
+    --primary-dark: #5A52D5;
+    --primary-light: #EEF0FF;
+    --secondary: #48CAE4;
+    --success: #06D6A0;
+    --success-light: #E8FBF6;
+    --warning: #FFD166;
+    --warning-light: #FFF8E7;
+    --danger: #EF476F;
+    --danger-light: #FDEEF2;
+    --bg: #F4F6FF;
+    --card: #FFFFFF;
+    --text: #1A1A2E;
+    --text-muted: #6B7280;
+    --border: #E5E7EB;
+    --shadow: 0 4px 24px rgba(108,99,255,0.10);
+    --shadow-hover: 0 8px 32px rgba(108,99,255,0.18);
+    --radius: 16px;
+    --radius-sm: 10px;
+    --transition: 0.2s cubic-bezier(.4,0,.2,1);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.5;
+  }
+  .page { display: none; min-height: 100vh; }
+  .page.active { display: flex; flex-direction: column; }
+
+  /* ─── NAV ─── */
+  .nav {
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    padding: 0 20px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky; top: 0; z-index: 100;
+    box-shadow: 0 2px 12px rgba(0,0,0,.06);
+  }
+  .nav-brand {
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: var(--primary);
+    display: flex; align-items: center; gap: 8px;
+    text-decoration: none;
+  }
+  .nav-brand .logo-icon { font-size: 1.5rem; }
+  .nav-actions { display: flex; gap: 8px; align-items: center; }
+
+  /* ─── BUTTONS ─── */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    gap: 8px; padding: 12px 24px; border-radius: var(--radius-sm);
+    font-size: .95rem; font-weight: 600; border: none; cursor: pointer;
+    transition: all var(--transition); text-decoration: none; user-select: none;
+    white-space: nowrap;
+  }
+  .btn:active { transform: scale(.97); }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-primary:hover { background: var(--primary-dark); box-shadow: var(--shadow-hover); }
+  .btn-success { background: var(--success); color: #fff; }
+  .btn-success:hover { background: #05b887; }
+  .btn-danger { background: var(--danger); color: #fff; }
+  .btn-danger:hover { background: #d63660; }
+  .btn-warning { background: var(--warning); color: var(--text); }
+  .btn-warning:hover { background: #f0c040; }
+  .btn-outline { background: transparent; color: var(--primary); border: 2px solid var(--primary); }
+  .btn-outline:hover { background: var(--primary-light); }
+  .btn-ghost { background: transparent; color: var(--text-muted); border: 1px solid var(--border); }
+  .btn-ghost:hover { background: var(--bg); color: var(--text); }
+  .btn-sm { padding: 7px 14px; font-size: .82rem; border-radius: 8px; }
+  .btn-lg { padding: 16px 36px; font-size: 1.1rem; border-radius: var(--radius); }
+  .btn-block { width: 100%; }
+  .btn:disabled { opacity: .5; cursor: not-allowed; transform: none !important; }
+
+  /* ─── CARD ─── */
+  .card {
+    background: var(--card); border-radius: var(--radius);
+    box-shadow: var(--shadow); padding: 24px;
+    border: 1px solid rgba(108,99,255,.08);
+  }
+  .card-sm { padding: 16px; border-radius: var(--radius-sm); }
+  .card-title { font-size: 1.1rem; font-weight: 700; margin-bottom: 4px; }
+  .card-subtitle { color: var(--text-muted); font-size: .88rem; }
+
+  /* ─── FORM ─── */
+  .form-group { margin-bottom: 18px; }
+  .form-label { display: block; font-weight: 600; font-size: .9rem; margin-bottom: 6px; color: var(--text); }
+  .form-control {
+    width: 100%; padding: 13px 16px; border: 2px solid var(--border);
+    border-radius: var(--radius-sm); font-size: 1rem; font-family: inherit;
+    transition: border-color var(--transition), box-shadow var(--transition);
+    background: #fff; color: var(--text); outline: none;
+  }
+  .form-control:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(108,99,255,.15); }
+  .form-control::placeholder { color: #B0B7C3; }
+  textarea.form-control { resize: vertical; min-height: 90px; }
+  select.form-control { cursor: pointer; }
+  .form-hint { font-size: .8rem; color: var(--text-muted); margin-top: 4px; }
+
+  /* ─── BADGES ─── */
+  .badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 3px 10px; border-radius: 50px; font-size: .78rem; font-weight: 600;
+  }
+  .badge-primary { background: var(--primary-light); color: var(--primary); }
+  .badge-success { background: var(--success-light); color: #048a68; }
+  .badge-danger { background: var(--danger-light); color: #c1284d; }
+  .badge-warning { background: var(--warning-light); color: #b37b00; }
+  .badge-muted { background: var(--bg); color: var(--text-muted); }
+
+  /* ─── CONTAINER ─── */
+  .container { width: 100%; max-width: 680px; margin: 0 auto; padding: 0 16px; }
+  .container-wide { width: 100%; max-width: 1100px; margin: 0 auto; padding: 0 16px; }
+  .section { padding: 24px 0; }
+
+  /* ─── HERO ─── */
+  .hero {
+    background: linear-gradient(135deg, var(--primary) 0%, #9b59b6 100%);
+    color: #fff; text-align: center; padding: 56px 24px 48px;
+  }
+  .hero h1 { font-size: 2rem; font-weight: 800; margin-bottom: 12px; }
+  .hero p { font-size: 1.05rem; opacity: .88; max-width: 400px; margin: 0 auto 28px; }
+  .hero .emoji-big { font-size: 3.5rem; margin-bottom: 16px; display: block; }
+
+  /* ─── ITEM CARDS ─── */
+  .item-card {
+    display: flex; align-items: center; gap: 14px;
+    padding: 16px 18px; background: var(--card);
+    border-radius: var(--radius-sm); border: 2px solid var(--border);
+    margin-bottom: 10px; transition: all var(--transition);
+    cursor: pointer; position: relative; overflow: hidden;
+  }
+  .item-card:hover:not(.reserved) {
+    border-color: var(--primary); box-shadow: var(--shadow-hover); transform: translateY(-1px);
+  }
+  .item-card.reserved { opacity: .45; cursor: default; background: #fafafa; }
+  .item-card.selected { border-color: var(--success); background: var(--success-light); }
+  .item-card .item-icon {
+    width: 44px; height: 44px; border-radius: 12px;
+    background: var(--primary-light); display: flex; align-items: center; justify-content: center;
+    font-size: 1.3rem; flex-shrink: 0;
+  }
+  .item-card .item-info { flex: 1; min-width: 0; }
+  .item-card .item-name { font-weight: 700; font-size: .98rem; }
+  .item-card .item-desc { font-size: .83rem; color: var(--text-muted); margin-top: 2px; }
+  .item-card .item-action { flex-shrink: 0; }
+  .item-card .check-circle {
+    width: 28px; height: 28px; border-radius: 50%;
+    border: 2px solid var(--border); display: flex; align-items: center;
+    justify-content: center; transition: all var(--transition); color: transparent;
+  }
+  .item-card.selected .check-circle {
+    background: var(--success); border-color: var(--success); color: #fff;
+  }
+  .item-card:hover:not(.reserved) .check-circle { border-color: var(--primary); }
+
+  /* ─── ADMIN LIST CARDS ─── */
+  .list-card {
+    background: var(--card); border-radius: var(--radius); padding: 20px;
+    border: 2px solid var(--border); margin-bottom: 14px;
+    transition: all var(--transition);
+  }
+  .list-card:hover { border-color: var(--primary); box-shadow: var(--shadow-hover); }
+  .list-card-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+  .list-card-title { font-size: 1.05rem; font-weight: 700; }
+  .list-card-meta { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; align-items: center; }
+  .list-card-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 14px; }
+
+  /* ─── STATS GRID ─── */
+  .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 20px; }
+  @media(min-width:600px) { .stats-grid { grid-template-columns: repeat(4, 1fr); } }
+  .stat-card {
+    background: var(--card); border-radius: var(--radius-sm);
+    padding: 18px 16px; text-align: center;
+    border: 1px solid var(--border); box-shadow: 0 2px 8px rgba(0,0,0,.04);
+  }
+  .stat-value { font-size: 1.8rem; font-weight: 800; color: var(--primary); }
+  .stat-label { font-size: .78rem; color: var(--text-muted); font-weight: 600; margin-top: 2px; }
+
+  /* ─── PROGRESS ─── */
+  .progress-bar { background: var(--border); border-radius: 50px; height: 8px; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 50px; background: linear-gradient(90deg,var(--primary),var(--secondary)); transition: width .5s ease; }
+
+  /* ─── TABLE ─── */
+  .table-wrap { overflow-x: auto; border-radius: var(--radius-sm); border: 1px solid var(--border); }
+  table { width: 100%; border-collapse: collapse; font-size: .88rem; }
+  th { background: var(--bg); padding: 10px 14px; text-align: left; font-weight: 700; font-size: .8rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: .05em; }
+  td { padding: 11px 14px; border-top: 1px solid var(--border); }
+  tr:hover td { background: var(--bg); }
+
+  /* ─── TABS ─── */
+  .tabs { display: flex; border-bottom: 2px solid var(--border); margin-bottom: 20px; overflow-x: auto; gap: 0; }
+  .tab-btn {
+    padding: 10px 20px; font-size: .9rem; font-weight: 600; border: none; background: transparent;
+    cursor: pointer; color: var(--text-muted); border-bottom: 3px solid transparent;
+    margin-bottom: -2px; transition: all var(--transition); white-space: nowrap;
+  }
+  .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
+  .tab-btn:hover:not(.active) { color: var(--text); }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* ─── MODAL ─── */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 200;
+    display: flex; align-items: flex-end; justify-content: center;
+    backdrop-filter: blur(2px); padding: 0;
+    opacity: 0; pointer-events: none; transition: opacity .25s ease;
+  }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+  .modal {
+    background: var(--card); border-radius: 24px 24px 0 0;
+    width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto;
+    padding: 28px 24px 40px; transform: translateY(100%);
+    transition: transform .3s cubic-bezier(.4,0,.2,1);
+  }
+  @media(min-width:600px) {
+    .modal-overlay { align-items: center; padding: 20px; }
+    .modal { border-radius: 24px; transform: scale(.95); }
+  }
+  .modal-overlay.open .modal { transform: translateY(0) scale(1); }
+  .modal-handle { width: 40px; height: 4px; background: var(--border); border-radius: 2px; margin: 0 auto 20px; }
+  .modal-title { font-size: 1.2rem; font-weight: 800; margin-bottom: 4px; }
+  .modal-subtitle { color: var(--text-muted); font-size: .88rem; margin-bottom: 20px; }
+  .modal-close { position: absolute; top: 16px; right: 16px; background: var(--bg); border: none; border-radius: 50%; width: 32px; height: 32px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 1rem; }
+
+  /* ─── TOAST ─── */
+  #toast-container { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); z-index: 500; display: flex; flex-direction: column-reverse; gap: 8px; align-items: center; pointer-events: none; }
+  .toast {
+    background: #1A1A2E; color: #fff; padding: 12px 20px; border-radius: 50px;
+    font-size: .9rem; font-weight: 600; display: flex; align-items: center; gap: 8px;
+    box-shadow: 0 8px 30px rgba(0,0,0,.25); animation: toastIn .3s ease;
+    pointer-events: all; max-width: 340px; text-align: center;
+  }
+  .toast.success { background: #048a68; }
+  .toast.error { background: #c1284d; }
+  .toast.info { background: var(--primary); }
+  @keyframes toastIn { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+  @keyframes toastOut { to { transform: translateY(20px); opacity: 0; } }
+
+  /* ─── EMPTY STATE ─── */
+  .empty { text-align: center; padding: 48px 24px; }
+  .empty-icon { font-size: 3.5rem; margin-bottom: 16px; }
+  .empty-title { font-size: 1.15rem; font-weight: 700; margin-bottom: 8px; }
+  .empty-desc { color: var(--text-muted); font-size: .9rem; }
+
+  /* ─── CONFIRMATION ─── */
+  .confirm-screen {
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    min-height: 60vh; text-align: center; padding: 40px 24px;
+  }
+  .confirm-icon { font-size: 5rem; margin-bottom: 24px; animation: bounceIn .5s ease; }
+  @keyframes bounceIn { 0%{transform:scale(0)} 60%{transform:scale(1.2)} 100%{transform:scale(1)} }
+  .confirm-title { font-size: 1.5rem; font-weight: 800; margin-bottom: 12px; color: #048a68; }
+  .confirm-msg { color: var(--text-muted); margin-bottom: 32px; }
+
+  /* ─── ADMIN SIDEBAR/LAYOUT ─── */
+  .admin-layout { display: flex; min-height: calc(100vh - 60px); }
+  .admin-sidebar {
+    width: 220px; background: var(--card); border-right: 1px solid var(--border);
+    padding: 20px 0; flex-shrink: 0; display: flex; flex-direction: column;
+  }
+  .admin-content { flex: 1; overflow-x: hidden; }
+  .sidebar-item {
+    display: flex; align-items: center; gap: 10px; padding: 11px 20px;
+    font-size: .92rem; font-weight: 600; color: var(--text-muted); cursor: pointer;
+    border: none; background: transparent; width: 100%; text-align: left;
+    border-right: 3px solid transparent; transition: all var(--transition);
+  }
+  .sidebar-item:hover { background: var(--bg); color: var(--text); }
+  .sidebar-item.active { color: var(--primary); background: var(--primary-light); border-right-color: var(--primary); }
+  .sidebar-item .s-icon { font-size: 1.1rem; }
+  .sidebar-section { padding: 8px 20px 4px; font-size: .72rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: .08em; }
+
+  @media(max-width:700px) {
+    .admin-sidebar { display: none; }
+    .admin-layout { flex-direction: column; }
+    .admin-mobile-tabs { display: flex !important; }
+  }
+  .admin-mobile-tabs {
+    display: none; overflow-x: auto; background: var(--card);
+    border-bottom: 1px solid var(--border); gap: 0; padding: 0 8px;
+  }
+  .admin-mobile-tab {
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+    padding: 10px 14px; font-size: .72rem; font-weight: 700; color: var(--text-muted);
+    border: none; background: transparent; cursor: pointer; white-space: nowrap;
+    border-bottom: 3px solid transparent; transition: all .2s;
+  }
+  .admin-mobile-tab .icon { font-size: 1.1rem; }
+  .admin-mobile-tab.active { color: var(--primary); border-bottom-color: var(--primary); }
+
+  /* ─── SHARE BTN ─── */
+  .share-bar {
+    background: var(--primary-light); border-radius: var(--radius-sm);
+    padding: 12px 16px; display: flex; align-items: center; gap: 10px;
+    margin-bottom: 10px;
+  }
+  .share-url { flex: 1; font-size: .82rem; color: var(--primary); font-family: monospace; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .whatsapp-btn { background: #25D366; color: #fff; padding: 9px 16px; border-radius: 8px; font-size: .85rem; font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }
+
+  /* ─── SWITCH ─── */
+  .switch-wrap { display: flex; align-items: center; gap: 10px; }
+  .switch { position: relative; width: 44px; height: 24px; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .slider { position: absolute; inset: 0; background: var(--border); border-radius: 24px; cursor: pointer; transition: .3s; }
+  .slider:before { content: ''; position: absolute; height: 18px; width: 18px; left: 3px; bottom: 3px; background: #fff; border-radius: 50%; transition: .3s; }
+  input:checked + .slider { background: var(--success); }
+  input:checked + .slider:before { transform: translateX(20px); }
+
+  /* ─── LOADING ─── */
+  .spinner { width: 40px; height: 40px; border: 4px solid var(--primary-light); border-top-color: var(--primary); border-radius: 50%; animation: spin 1s linear infinite; margin: 40px auto; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ─── MISC ─── */
+  .text-center { text-align: center; }
+  .text-muted { color: var(--text-muted); }
+  .flex { display: flex; }
+  .flex-between { display: flex; align-items: center; justify-content: space-between; }
+  .flex-gap { display: flex; gap: 8px; flex-wrap: wrap; }
+  .mt-4 { margin-top: 4px; } .mt-8 { margin-top: 8px; } .mt-12 { margin-top: 12px; }
+  .mt-16 { margin-top: 16px; } .mt-20 { margin-top: 20px; } .mt-24 { margin-top: 24px; }
+  .mb-8 { margin-bottom: 8px; } .mb-16 { margin-bottom: 16px; }
+  .divider { border: none; border-top: 1px solid var(--border); margin: 20px 0; }
+  .tag-list { display: flex; flex-wrap: wrap; gap: 6px; }
+  .reserved-by { font-size: .78rem; color: var(--text-muted); }
+
+  /* admin page sections */
+  .admin-section { display: none; }
+  .admin-section.active { display: block; }
+  .admin-section-pad { padding: 24px 20px; }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════
+     PARTICIPANTE — TELA DE NOME
+═══════════════════════════════════════════════════ -->
+<div id="page-name" class="page">
+  <div class="hero">
+    <span class="emoji-big">📋</span>
+    <h1>ListaFácil</h1>
+    <p>Escolha seus itens de forma simples e rápida</p>
+  </div>
+  <div class="container section">
+    <div class="card">
+      <div class="card-title">👋 Bem-vindo!</div>
+      <p class="card-subtitle mb-16">Antes de continuar, informe seu nome para identificar suas escolhas.</p>
+      <div class="form-group">
+        <label class="form-label">Seu nome completo *</label>
+        <input type="text" id="input-name" class="form-control" placeholder="Ex: Maria Silva" autocomplete="given-name">
+      </div>
+      <button class="btn btn-primary btn-block btn-lg" onclick="submitName()">
+        Continuar →
+      </button>
+    </div>
+    <div class="text-center mt-20">
+      <button class="btn btn-ghost btn-sm" onclick="goToAdmin()">🔐 Área Administrativa</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     PARTICIPANTE — SELEÇÃO DE LISTAS
+═══════════════════════════════════════════════════ -->
+<div id="page-browse" class="page">
+  <nav class="nav">
+    <a href="#" class="nav-brand" onclick="goHome()">
+      <span class="logo-icon">📋</span> ListaFácil
+    </a>
+    <div class="nav-actions">
+      <span id="nav-browse-username" class="badge badge-primary"></span>
+    </div>
+  </nav>
+  <div class="container section">
+    <div class="mb-16">
+      <h2 style="font-size:1.3rem;font-weight:800;">📋 Listas Disponíveis</h2>
+      <p class="text-muted" style="font-size:.9rem;">Escolha uma lista para ver os itens disponíveis.</p>
+    </div>
+    <div id="browse-lists-container"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     PARTICIPANTE — LISTA DE ITENS
+═══════════════════════════════════════════════════ -->
+<div id="page-list" class="page">
+  <nav class="nav">
+    <a href="#" class="nav-brand" onclick="backToBrowse()">
+      <span style="font-size:.85rem;color:var(--text-muted);">← Listas</span>
+    </a>
+    <div class="nav-actions">
+      <span id="nav-username" class="badge badge-primary"></span>
+    </div>
+  </nav>
+  <div id="list-loading" class="container section text-center">
+    <div class="spinner"></div>
+  </div>
+  <div id="list-content" class="container section" style="display:none">
+    <div id="list-closed-banner" style="display:none" class="card" style="background:var(--warning-light);border-color:var(--warning);margin-bottom:16px;">
+      <p style="color:#b37b00;font-weight:700;text-align:center;">⚠️ Esta lista está encerrada. Novas seleções não são permitidas.</p>
+    </div>
+    <div class="flex-between mb-16">
+      <div>
+        <h2 id="list-title" style="font-size:1.3rem;font-weight:800;"></h2>
+        <p id="list-desc" class="text-muted" style="font-size:.9rem;"></p>
+      </div>
+      <span id="list-status-badge"></span>
+    </div>
+    <div class="stats-grid" id="list-stats"></div>
+    <div class="progress-bar mb-16">
+      <div id="list-progress" class="progress-fill" style="width:0%"></div>
+    </div>
+    <div id="list-max-info" class="card card-sm mb-16" style="background:var(--primary-light);border-color:rgba(108,99,255,.2);">
+      <p style="color:var(--primary);font-size:.88rem;font-weight:600;"></p>
+    </div>
+    <div id="items-container"></div>
+    <div id="confirm-btn-wrap" style="display:none;position:sticky;bottom:16px;padding:8px 0;">
+      <button class="btn btn-success btn-block btn-lg" onclick="confirmSelections()" id="confirm-btn">
+        ✅ Confirmar Seleção
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     PARTICIPANTE — CONFIRMAÇÃO
+═══════════════════════════════════════════════════ -->
+<div id="page-confirm" class="page">
+  <nav class="nav">
+    <a href="#" class="nav-brand" onclick="goHome()">
+      <span class="logo-icon">📋</span> ListaFácil
+    </a>
+  </nav>
+  <div class="container">
+    <div class="confirm-screen">
+      <div class="confirm-icon">🎉</div>
+      <h2 class="confirm-title">Seleção Confirmada!</h2>
+      <p class="confirm-msg" id="confirm-summary">Sua escolha foi registrada com sucesso.</p>
+      <div id="confirm-items" class="tag-list mb-16" style="justify-content:center;"></div>
+      <div class="flex-gap" style="justify-content:center;">
+        <button class="btn btn-outline" onclick="backToBrowse()">← Ver outras listas</button>
+        <button class="btn btn-primary" onclick="goHome()">🏠 Início</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     ADMIN — LOGIN
+═══════════════════════════════════════════════════ -->
+<div id="page-admin-login" class="page">
+  <div class="hero" style="padding:48px 24px 40px;">
+    <span class="emoji-big">🔐</span>
+    <h1>Admin</h1>
+    <p>Área administrativa — acesso restrito</p>
+  </div>
+  <div class="container section">
+    <div class="card">
+      <div class="card-title mb-8">Entrar no Painel</div>
+      <div class="form-group">
+        <label class="form-label">Usuário</label>
+        <input type="text" id="admin-user-input" class="form-control" placeholder="admin" autocomplete="username">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Senha</label>
+        <input type="password" id="admin-pass-input" class="form-control" placeholder="••••••••" autocomplete="current-password">
+      </div>
+      <button class="btn btn-primary btn-block btn-lg" onclick="adminLogin()">Entrar</button>
+      <div class="mt-12 text-center">
+        <button class="btn btn-ghost btn-sm" onclick="showPage('page-name')">← Voltar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     ADMIN — PAINEL PRINCIPAL
+═══════════════════════════════════════════════════ -->
+<div id="page-admin" class="page">
+  <nav class="nav">
+    <a href="#" class="nav-brand">
+      <span class="logo-icon">📋</span> ListaFácil Admin
+    </a>
+    <div class="nav-actions">
+      <button class="btn btn-ghost btn-sm" onclick="adminLogout()">Sair</button>
+    </div>
+  </nav>
+
+  <!-- Mobile tabs -->
+  <div class="admin-mobile-tabs" id="admin-mobile-tabs">
+    <button class="admin-mobile-tab active" onclick="switchAdminSection('dashboard', this)">
+      <span class="icon">🏠</span> Dashboard
+    </button>
+    <button class="admin-mobile-tab" onclick="switchAdminSection('listas', this)">
+      <span class="icon">📋</span> Listas
+    </button>
+    <button class="admin-mobile-tab" onclick="switchAdminSection('relatorios', this)">
+      <span class="icon">📊</span> Relatórios
+    </button>
+    <button class="admin-mobile-tab" onclick="switchAdminSection('config', this)">
+      <span class="icon">⚙️</span> Config
+    </button>
+  </div>
+
+  <div class="admin-layout">
+    <!-- Sidebar -->
+    <div class="admin-sidebar">
+      <div class="sidebar-section">Painel</div>
+      <button class="sidebar-item active" onclick="switchAdminSection('dashboard', this)">
+        <span class="s-icon">🏠</span> Dashboard
+      </button>
+      <button class="sidebar-item" onclick="switchAdminSection('listas', this)">
+        <span class="s-icon">📋</span> Listas
+      </button>
+      <div class="sidebar-section">Dados</div>
+      <button class="sidebar-item" onclick="switchAdminSection('relatorios', this)">
+        <span class="s-icon">📊</span> Relatórios
+      </button>
+      <div class="sidebar-section">Sistema</div>
+      <button class="sidebar-item" onclick="switchAdminSection('config', this)">
+        <span class="s-icon">⚙️</span> Configurações
+      </button>
+    </div>
+
+    <!-- Content -->
+    <div class="admin-content">
+
+      <!-- DASHBOARD -->
+      <div class="admin-section active" id="section-dashboard">
+        <div class="admin-section-pad">
+          <h2 style="font-size:1.3rem;font-weight:800;margin-bottom:4px;">Dashboard</h2>
+          <p class="text-muted mb-16" style="font-size:.9rem;">Visão geral do sistema</p>
+          <div class="stats-grid" id="admin-stats"></div>
+          <h3 style="font-weight:700;margin-bottom:12px;">Últimas Seleções</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Participante</th><th>Item</th><th>Lista</th><th>Data/Hora</th></tr>
+              </thead>
+              <tbody id="recent-selections-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- LISTAS -->
+      <div class="admin-section" id="section-listas">
+        <div class="admin-section-pad">
+          <div class="flex-between mb-16">
+            <div>
+              <h2 style="font-size:1.3rem;font-weight:800;">Minhas Listas</h2>
+              <p class="text-muted" style="font-size:.9rem;">Gerencie suas listas colaborativas</p>
+            </div>
+            <button class="btn btn-primary btn-sm" onclick="openNewListModal()">+ Nova Lista</button>
+          </div>
+          <div id="admin-lists-container"></div>
+        </div>
+      </div>
+
+      <!-- RELATÓRIOS -->
+      <div class="admin-section" id="section-relatorios">
+        <div class="admin-section-pad">
+          <div class="flex-between mb-16">
+            <div>
+              <h2 style="font-size:1.3rem;font-weight:800;">Relatórios</h2>
+              <p class="text-muted" style="font-size:.9rem;">Histórico completo de seleções</p>
+            </div>
+            <div class="flex-gap">
+              <button class="btn btn-success btn-sm" onclick="exportExcel()">📥 Excel</button>
+              <button class="btn btn-danger btn-sm" onclick="exportPDF()">📄 PDF</button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Filtrar por lista</label>
+            <select id="report-filter" class="form-control" onchange="renderReports()">
+              <option value="">Todas as listas</option>
+            </select>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Participante</th><th>Item</th><th>Lista</th><th>Data/Hora</th></tr>
+              </thead>
+              <tbody id="report-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- CONFIG -->
+      <div class="admin-section" id="section-config">
+        <div class="admin-section-pad">
+          <h2 style="font-size:1.3rem;font-weight:800;margin-bottom:4px;">Configurações</h2>
+          <p class="text-muted mb-16" style="font-size:.9rem;">Gerencie sua conta administrativa</p>
+          <div class="card mb-16">
+            <div class="card-title mb-16">🔑 Alterar Senha</div>
+            <div class="form-group">
+              <label class="form-label">Senha Atual</label>
+              <input type="password" id="cfg-current-pass" class="form-control" placeholder="••••••••">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Nova Senha</label>
+              <input type="password" id="cfg-new-pass" class="form-control" placeholder="••••••••">
+            </div>
+            <div class="form-group">
+              <label class="form-label">Confirmar Nova Senha</label>
+              <input type="password" id="cfg-confirm-pass" class="form-control" placeholder="••••••••">
+            </div>
+            <button class="btn btn-primary" onclick="changePassword()">Salvar Senha</button>
+          </div>
+          <div class="card">
+            <div class="card-title mb-8">⚠️ Zona de Perigo</div>
+            <p class="text-muted mb-16" style="font-size:.88rem;">Ações irreversíveis</p>
+            <button class="btn btn-danger btn-sm" onclick="clearAllData()">🗑️ Limpar todos os dados</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     ADMIN — DETALHE DA LISTA
+═══════════════════════════════════════════════════ -->
+<div id="page-admin-list" class="page">
+  <nav class="nav">
+    <div class="flex" style="gap:8px;align-items:center;">
+      <button class="btn btn-ghost btn-sm" onclick="showPage('page-admin');switchAdminSection('listas');">← Voltar</button>
+      <span id="detail-list-name" style="font-weight:700;font-size:1rem;"></span>
+    </div>
+    <div class="nav-actions">
+      <span id="detail-status-badge"></span>
+    </div>
+  </nav>
+  <div class="container-wide section">
+    <!-- Share bar -->
+    <div id="detail-share-bar" class="share-bar mb-16">
+      <span class="url-icon">🔗</span>
+      <span id="detail-share-url" class="share-url"></span>
+      <button class="btn btn-outline btn-sm" onclick="copyListLink()">Copiar</button>
+      <a id="detail-whatsapp-btn" href="#" target="_blank" class="whatsapp-btn">
+        📲 WhatsApp
+      </a>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-grid mb-16" id="detail-stats"></div>
+
+    <!-- Tabs -->
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchDetailTab('items', this)">📦 Itens</button>
+      <button class="tab-btn" onclick="switchDetailTab('selections', this)">👥 Seleções</button>
+      <button class="tab-btn" onclick="switchDetailTab('settings', this)">⚙️ Configurações</button>
+    </div>
+
+    <!-- Items Tab -->
+    <div class="tab-panel active" id="tab-items">
+      <div class="flex-between mb-12">
+        <h3 style="font-weight:700;">Itens da Lista</h3>
+        <button class="btn btn-primary btn-sm" onclick="openNewItemModal()">+ Adicionar Item</button>
+      </div>
+      <div id="admin-items-container"></div>
+    </div>
+
+    <!-- Selections Tab -->
+    <div class="tab-panel" id="tab-selections">
+      <h3 style="font-weight:700;margin-bottom:12px;">Histórico de Seleções</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Participante</th><th>Item</th><th>Data/Hora</th><th>Ação</th></tr>
+          </thead>
+          <tbody id="detail-selections-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Settings Tab -->
+    <div class="tab-panel" id="tab-settings">
+      <div class="card">
+        <div class="card-title mb-16">⚙️ Configurações da Lista</div>
+        <div class="form-group">
+          <label class="form-label">Nome da Lista</label>
+          <input type="text" id="edit-list-name" class="form-control">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Descrição</label>
+          <textarea id="edit-list-desc" class="form-control"></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Máximo de itens por participante</label>
+          <select id="edit-list-max" class="form-control">
+            <option value="1">1 item</option>
+            <option value="2">2 itens</option>
+            <option value="3">3 itens</option>
+            <option value="5">5 itens</option>
+            <option value="10">10 itens</option>
+            <option value="999">Ilimitado</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Status da Lista</label>
+          <div class="switch-wrap">
+            <label class="switch">
+              <input type="checkbox" id="edit-list-open" checked>
+              <span class="slider"></span>
+            </label>
+            <span id="list-open-label">Lista Aberta</span>
+          </div>
+        </div>
+        <div class="flex-gap mt-16">
+          <button class="btn btn-primary" onclick="saveListSettings()">💾 Salvar</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteCurrentList()">🗑️ Excluir Lista</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     MODALS
+═══════════════════════════════════════════════════ -->
+<!-- Modal: Nova/Editar Lista -->
+<div class="modal-overlay" id="modal-list" onclick="closeModalIfBg(event,'modal-list')">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="modal-list-title">Nova Lista</div>
+    <div class="modal-subtitle">Configure os detalhes da lista colaborativa</div>
+    <div class="form-group">
+      <label class="form-label">Nome da Lista *</label>
+      <input type="text" id="ml-name" class="form-control" placeholder="Ex: Churrasco de Fim de Ano">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Descrição</label>
+      <textarea id="ml-desc" class="form-control" placeholder="Descreva o objetivo desta lista..."></textarea>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Máximo de itens por participante</label>
+      <select id="ml-max" class="form-control">
+        <option value="1">1 item</option>
+        <option value="2">2 itens</option>
+        <option value="3">3 itens</option>
+        <option value="5">5 itens</option>
+        <option value="10">10 itens</option>
+        <option value="999">Ilimitado</option>
+      </select>
+    </div>
+    <button class="btn btn-primary btn-block btn-lg" onclick="saveNewList()">Criar Lista</button>
+    <button class="btn btn-ghost btn-block mt-8" onclick="closeModal('modal-list')">Cancelar</button>
+  </div>
+</div>
+
+<!-- Modal: Novo/Editar Item -->
+<div class="modal-overlay" id="modal-item" onclick="closeModalIfBg(event,'modal-item')">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="modal-item-title">Novo Item</div>
+    <div class="modal-subtitle">Adicione um item à lista</div>
+    <input type="hidden" id="mi-id">
+    <div class="form-group">
+      <label class="form-label">Nome do Item *</label>
+      <input type="text" id="mi-name" class="form-control" placeholder="Ex: Picanha 2kg">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Descrição (opcional)</label>
+      <input type="text" id="mi-desc" class="form-control" placeholder="Ex: Aproximadamente R$ 80">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Emoji (opcional)</label>
+      <input type="text" id="mi-emoji" class="form-control" placeholder="🍖" maxlength="4">
+      <span class="form-hint">Um emoji representando o item</span>
+    </div>
+    <button class="btn btn-primary btn-block btn-lg" onclick="saveItem()">Salvar Item</button>
+    <button class="btn btn-ghost btn-block mt-8" onclick="closeModal('modal-item')">Cancelar</button>
+  </div>
+</div>
+
+<!-- Toast container -->
+<div id="toast-container"></div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+// STORAGE & DATA MANAGEMENT
+// ═══════════════════════════════════════════════════════════════
+const STORAGE_KEY = 'listafacil_data';
+const ADMIN_USERS_KEY = 'listafacil_admin';
+
+function loadData() {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY)) || { lists: [], selections: [] };
+  } catch { return { lists: [], selections: [] }; }
+}
+
+function saveData(data) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  } catch(e) {
+    console.error('Erro ao salvar dados:', e);
+    toast('Erro ao salvar. Verifique o armazenamento do navegador.', 'error');
+  }
+  try { bc.postMessage({ type: 'data_updated', timestamp: Date.now() }); } catch {}
+}
+
+function loadAdminCreds() {
+  try {
+    return JSON.parse(localStorage.getItem(ADMIN_USERS_KEY)) || { user: 'admin', pass: 'admin123' };
+  } catch { return { user: 'admin', pass: 'admin123' }; }
+}
+
+function saveAdminCreds(creds) {
+  localStorage.setItem(ADMIN_USERS_KEY, JSON.stringify(creds));
+}
+
+function uuid() {
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+    const r = Math.random() * 16 | 0;
+    return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16);
+  });
+}
+
+function formatDate(ts) {
+  if (!ts) return '—';
+  return new Date(ts).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+}
+
+function getListById(id) {
+  return loadData().lists.find(l => l.id === id);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════════════
+let state = {
+  userName: '',
+  currentListId: null,
+  selectedItems: new Set(),
+  isAdmin: false,
+  editingListId: null,
+  editingItemId: null
+};
+
+// BroadcastChannel for cross-tab realtime
+let bc;
+try {
+  bc = new BroadcastChannel('listafacil_channel');
+  bc.onmessage = (e) => {
+    if (e.data && e.data.type === 'data_updated') {
+      const listPage = document.getElementById('page-list');
+      const browsePage = document.getElementById('page-browse');
+      if (listPage && listPage.classList.contains('active')) refreshListView(true);
+      if (browsePage && browsePage.classList.contains('active')) renderBrowseLists();
+    }
+  };
+} catch { bc = { postMessage: () => {} }; }
+
+// Cross-tab via storage events
+window.addEventListener('storage', (e) => {
+  if (e.key === STORAGE_KEY) {
+    const listPage = document.getElementById('page-list');
+    const browsePage = document.getElementById('page-browse');
+    if (listPage && listPage.classList.contains('active')) refreshListView(true);
+    if (browsePage && browsePage.classList.contains('active')) renderBrowseLists();
+  }
+});
+
+// Polling fallback — atualiza lista de itens E página de browse
+setInterval(() => {
+  const listPage = document.getElementById('page-list');
+  const browsePage = document.getElementById('page-browse');
+  if (listPage && listPage.classList.contains('active') && state.currentListId) {
+    refreshListView(true);
+  }
+  if (browsePage && browsePage.classList.contains('active') && state.userName) {
+    renderBrowseLists();
+  }
+}, 3000);
+
+// ═══════════════════════════════════════════════════════════════
+// ROUTING
+// ═══════════════════════════════════════════════════════════════
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function goHome() {
+  state.currentListId = null;
+  state.selectedItems = new Set();
+  state.userName = '';
+  document.getElementById('input-name').value = '';
+  showPage('page-name');
+  history.replaceState(null, '', '#');
+}
+
+function goToAdmin() { showPage('page-admin-login'); }
+
+function parseRoute() {
+  const hash = window.location.hash.replace('#', '');
+  if (hash.startsWith('list/')) {
+    const listId = hash.replace('list/', '');
+    state.currentListId = listId;
+    // Check if user name is set
+    if (!state.userName) {
+      showPage('page-name');
+    } else {
+      loadListView(listId);
+    }
+  } else if (hash === 'admin') {
+    showPage('page-admin-login');
+  } else {
+    showPage('page-name');
+  }
+}
+
+window.addEventListener('hashchange', parseRoute);
+window.addEventListener('load', parseRoute);
+
+// ═══════════════════════════════════════════════════════════════
+// PARTICIPANT — NAME
+// ═══════════════════════════════════════════════════════════════
+document.getElementById('input-name').addEventListener('keydown', e => {
+  if (e.key === 'Enter') submitName();
+});
+
+function submitName() {
+  const val = document.getElementById('input-name').value.trim();
+  if (!val) { toast('Por favor, informe seu nome!', 'error'); return; }
+  state.userName = val;
+  document.getElementById('nav-username').textContent = val;
+  document.getElementById('nav-browse-username').textContent = val;
+  toast(`Bem-vindo, ${val}! 👋`, 'success');
+  if (state.currentListId) {
+    loadListView(state.currentListId);
+  } else {
+    showBrowsePage();
+  }
+}
+
+function showBrowsePage() {
+  showPage('page-browse');
+  document.getElementById('nav-browse-username').textContent = state.userName;
+  renderBrowseLists();
+}
+
+function renderBrowseLists() {
+  const data = loadData();
+  const lists = (data.lists || []);
+  const container = document.getElementById('browse-lists-container');
+
+  if (lists.length === 0) {
+    container.innerHTML = `<div class="empty">
+      <div class="empty-icon">📭</div>
+      <div class="empty-title">Nenhuma lista disponível</div>
+      <div class="empty-desc">O administrador ainda não criou nenhuma lista. Tente novamente mais tarde.</div>
+    </div>`;
+    return;
+  }
+
+  container.innerHTML = lists.map(list => {
+    const items = list.items || [];
+    const reserved = items.filter(i => i.reserved).length;
+    const available = items.length - reserved;
+    const pct = items.length > 0 ? Math.round(reserved / items.length * 100) : 0;
+    const isClosed = list.status === 'closed';
+    const mySelections = (data.selections || []).filter(s => s.listId === list.id && s.participantName === state.userName);
+    const myBadge = mySelections.length > 0
+      ? '<span class="badge badge-primary">Você escolheu ' + mySelections.length + '</span>' : '';
+    const descHtml = list.description
+      ? '<div class="card-subtitle mt-4">' + escHtml(list.description) + '</div>' : '';
+    const statusBadge = isClosed
+      ? '<span class="badge badge-danger">🔒 Encerrada</span>'
+      : '<span class="badge badge-success">✅ Aberta</span>';
+    const footerHtml = isClosed
+      ? '<div class="mt-12"><span class="text-muted" style="font-size:.85rem;">Esta lista está encerrada para novas seleções.</span></div>'
+      : '<div class="mt-12"><button class="btn btn-primary btn-sm" onclick="openListFromBrowse(\'' + list.id + '\')" >Ver itens →</button></div>';
+    const cursorStyle = isClosed ? 'default' : 'pointer';
+    const clickHandler = isClosed ? '' : 'openListFromBrowse(\'' + list.id + '\')';
+
+    return '<div class="list-card" style="cursor:' + cursorStyle + '" onclick="' + clickHandler + '">'
+      + '<div class="list-card-header">'
+        + '<div><div class="list-card-title">' + escHtml(list.name) + '</div>' + descHtml + '</div>'
+        + statusBadge
+      + '</div>'
+      + '<div class="list-card-meta mt-8">'
+        + '<span class="badge badge-muted">📦 ' + items.length + ' itens</span> '
+        + '<span class="badge badge-success">✅ ' + available + ' disponíveis</span> '
+        + '<span class="badge badge-danger">🔒 ' + reserved + ' reservados</span> '
+        + myBadge
+      + '</div>'
+      + '<div class="progress-bar mt-8"><div class="progress-fill" style="width:' + pct + '%"></div></div>'
+      + footerHtml
+      + '</div>';
+  }).join('');
+}
+
+function openListFromBrowse(listId) {
+  state.currentListId = listId;
+  loadListView(listId);
+}
+
+function backToBrowse() {
+  state.currentListId = null;
+  state.selectedItems = new Set();
+  showBrowsePage();
+}
+
+// ═══════════════════════════════════════════════════════════════
+// PARTICIPANT — LIST VIEW
+// ═══════════════════════════════════════════════════════════════
+function loadListView(listId) {
+  showPage('page-list');
+  document.getElementById('list-loading').style.display = 'block';
+  document.getElementById('list-content').style.display = 'none';
+  state.selectedItems = new Set();
+  setTimeout(() => renderListView(listId), 300);
+}
+
+function renderListView(listId) {
+  const list = getListById(listId);
+  document.getElementById('list-loading').style.display = 'none';
+  if (!list) {
+    document.getElementById('items-container').innerHTML = `
+      <div class="empty"><div class="empty-icon">❌</div>
+      <div class="empty-title">Lista não encontrada</div>
+      <div class="empty-desc">Verifique o link ou solicite ao administrador.</div></div>`;
+    document.getElementById('list-content').style.display = 'block';
+    return;
+  }
+
+  document.getElementById('list-content').style.display = 'block';
+  document.getElementById('list-title').textContent = list.name;
+  document.getElementById('list-desc').textContent = list.description || '';
+
+  const closedBanner = document.getElementById('list-closed-banner');
+  if (list.status === 'closed') {
+    closedBanner.style.display = 'block';
+    closedBanner.innerHTML = `<p style="color:#b37b00;font-weight:700;text-align:center;">⚠️ Esta lista está encerrada. Novas seleções não são permitidas.</p>`;
+  } else {
+    closedBanner.style.display = 'none';
+  }
+
+  const items = list.items || [];
+  const total = items.length;
+  const reserved = items.filter(i => i.reserved).length;
+  const available = total - reserved;
+  const pct = total > 0 ? Math.round(reserved / total * 100) : 0;
+
+  document.getElementById('list-status-badge').innerHTML = list.status === 'open'
+    ? `<span class="badge badge-success">✅ Aberta</span>`
+    : `<span class="badge badge-danger">🔒 Encerrada</span>`;
+
+  document.getElementById('list-stats').innerHTML = `
+    <div class="stat-card"><div class="stat-value">${total}</div><div class="stat-label">Total</div></div>
+    <div class="stat-card"><div class="stat-value" style="color:var(--success)">${available}</div><div class="stat-label">Disponíveis</div></div>
+    <div class="stat-card"><div class="stat-value" style="color:var(--danger)">${reserved}</div><div class="stat-label">Reservados</div></div>
+    <div class="stat-card"><div class="stat-value">${pct}%</div><div class="stat-label">Reservado</div></div>
+  `;
+  document.getElementById('list-progress').style.width = pct + '%';
+
+  const maxSel = list.maxSelections || 1;
+  const maxInfo = document.getElementById('list-max-info').querySelector('p');
+  maxInfo.textContent = maxSel >= 999
+    ? '✨ Você pode selecionar quantos itens quiser!'
+    : `ℹ️ Você pode selecionar até ${maxSel} item(s) nesta lista.`;
+
+  // Check already selected by this user
+  const data = loadData();
+  const mySelections = (data.selections || []).filter(s => s.listId === listId && s.participantName === state.userName);
+  const mySelectedIds = new Set(mySelections.map(s => s.itemId));
+
+  // Render items
+  const container = document.getElementById('items-container');
+  if (items.length === 0) {
+    container.innerHTML = `<div class="empty"><div class="empty-icon">📭</div><div class="empty-title">Nenhum item nesta lista</div></div>`;
+  } else {
+    container.innerHTML = items.map(item => {
+      const isMine = mySelectedIds.has(item.id);
+      const isSelected = state.selectedItems.has(item.id);
+      let cls = '';
+      let actionHtml = '';
+      let infoHtml = '';
+
+      if (item.reserved && !isMine) {
+        cls = 'reserved';
+        actionHtml = `<span class="badge badge-danger">🔒 Reservado</span>`;
+      } else if (isMine) {
+        cls = 'selected';
+        actionHtml = `<span class="badge badge-success">✅ Minha escolha</span>`;
+      } else if (list.status === 'closed') {
+        cls = 'reserved';
+        actionHtml = `<span class="badge badge-muted">🔒 Encerrado</span>`;
+      } else if (isSelected) {
+        cls = 'selected';
+        actionHtml = `<div class="check-circle">✓</div>`;
+      } else {
+        actionHtml = `<div class="check-circle"></div>`;
+      }
+
+      const emoji = item.emoji || '📦';
+      return `<div class="item-card ${cls}" onclick="toggleItem('${item.id}', '${listId}')" data-item-id="${item.id}">
+        <div class="item-icon">${emoji}</div>
+        <div class="item-info">
+          <div class="item-name">${escHtml(item.name)}</div>
+          ${item.description ? `<div class="item-desc">${escHtml(item.description)}</div>` : ''}
+          ${isMine ? `<div class="reserved-by" style="color:var(--success);font-weight:600;">Você selecionou este item</div>` : ''}
+          ${item.reserved && !isMine ? `<div class="reserved-by">Já reservado</div>` : ''}
+        </div>
+        <div class="item-action">${actionHtml}</div>
+      </div>`;
+    }).join('');
+  }
+
+  updateConfirmBtn(listId);
+}
+
+function toggleItem(itemId, listId) {
+  const list = getListById(listId);
+  if (!list || list.status === 'closed') return;
+  const item = list.items.find(i => i.id === itemId);
+  if (!item || item.reserved) return;
+
+  // Check if already selected by this user
+  const data = loadData();
+  const mySelections = (data.selections || []).filter(s => s.listId === listId && s.participantName === state.userName);
+  const mySelectedIds = new Set(mySelections.map(s => s.itemId));
+  if (mySelectedIds.has(itemId)) return; // Already confirmed
+
+  const maxSel = list.maxSelections || 1;
+  if (state.selectedItems.has(itemId)) {
+    state.selectedItems.delete(itemId);
+  } else {
+    if (state.selectedItems.size >= maxSel) {
+      toast(`Você pode selecionar no máximo ${maxSel} item(s)!`, 'error');
+      return;
+    }
+    state.selectedItems.add(itemId);
+  }
+  renderListView(listId);
+}
+
+function updateConfirmBtn(listId) {
+  const wrap = document.getElementById('confirm-btn-wrap');
+  const btn = document.getElementById('confirm-btn');
+  if (state.selectedItems.size > 0) {
+    wrap.style.display = 'block';
+    btn.textContent = `✅ Confirmar ${state.selectedItems.size} item(s)`;
+  } else {
+    wrap.style.display = 'none';
+  }
+}
+
+function confirmSelections() {
+  if (state.selectedItems.size === 0) return;
+  const listId = state.currentListId;
+  const data = loadData();
+  const listIdx = data.lists.findIndex(l => l.id === listId);
+  if (listIdx === -1) return;
+
+  const list = data.lists[listIdx];
+  const confirmedItems = [];
+  const now = Date.now();
+
+  state.selectedItems.forEach(itemId => {
+    const itemIdx = list.items.findIndex(i => i.id === itemId);
+    if (itemIdx !== -1 && !list.items[itemIdx].reserved) {
+      list.items[itemIdx].reserved = true;
+      list.items[itemIdx].reservedBy = { name: state.userName, timestamp: now };
+      const itemName = list.items[itemIdx].name;
+      confirmedItems.push({ id: itemId, name: itemName });
+      // Add to global selections
+      if (!data.selections) data.selections = [];
+      data.selections.push({
+        id: uuid(),
+        listId,
+        listName: list.name,
+        participantName: state.userName,
+        itemId,
+        itemName,
+        timestamp: now
+      });
+    }
+  });
+
+  saveData(data);
+  state.selectedItems = new Set();
+
+  // Show confirmation page
+  document.getElementById('confirm-summary').textContent =
+    `Olá ${state.userName}! Suas ${confirmedItems.length} escolha(s) foram registradas com sucesso.`;
+  document.getElementById('confirm-items').innerHTML = confirmedItems
+    .map(i => `<span class="badge badge-success">✅ ${escHtml(i.name)}</span>`).join('');
+  showPage('page-confirm');
+  toast('Seleção confirmada! 🎉', 'success');
+}
+
+function refreshListView(silent = false) {
+  if (!state.currentListId) return;
+  renderListView(state.currentListId);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// ADMIN — AUTH
+// ═══════════════════════════════════════════════════════════════
+document.getElementById('admin-pass-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter') adminLogin();
+});
+
+function adminLogin() {
+  const user = document.getElementById('admin-user-input').value.trim();
+  const pass = document.getElementById('admin-pass-input').value;
+  const creds = loadAdminCreds();
+  if (user === creds.user && pass === creds.pass) {
+    state.isAdmin = true;
+    showPage('page-admin');
+    renderAdminDashboard();
+    renderAdminLists();
+    renderReports();
+    toast('Bem-vindo ao painel! 🎉', 'success');
+  } else {
+    toast('Usuário ou senha incorretos!', 'error');
+  }
+}
+
+function adminLogout() {
+  state.isAdmin = false;
+  document.getElementById('admin-user-input').value = '';
+  document.getElementById('admin-pass-input').value = '';
+  showPage('page-name');
+  toast('Sessão encerrada', 'info');
+}
+
+function changePassword() {
+  const current = document.getElementById('cfg-current-pass').value;
+  const newPass = document.getElementById('cfg-new-pass').value;
+  const confirm = document.getElementById('cfg-confirm-pass').value;
+  const creds = loadAdminCreds();
+  if (current !== creds.pass) { toast('Senha atual incorreta!', 'error'); return; }
+  if (!newPass || newPass.length < 4) { toast('A nova senha deve ter pelo menos 4 caracteres!', 'error'); return; }
+  if (newPass !== confirm) { toast('As senhas não coincidem!', 'error'); return; }
+  saveAdminCreds({ ...creds, pass: newPass });
+  document.getElementById('cfg-current-pass').value = '';
+  document.getElementById('cfg-new-pass').value = '';
+  document.getElementById('cfg-confirm-pass').value = '';
+  toast('Senha alterada com sucesso!', 'success');
+}
+
+function clearAllData() {
+  if (!confirm('ATENÇÃO: Isso apagará TODOS os dados (listas, itens e seleções). Deseja continuar?')) return;
+  saveData({ lists: [], selections: [] });
+  renderAdminDashboard();
+  renderAdminLists();
+  renderReports();
+  toast('Todos os dados foram apagados.', 'info');
+}
+
+// ═══════════════════════════════════════════════════════════════
+// ADMIN — NAVIGATION
+// ═══════════════════════════════════════════════════════════════
+function switchAdminSection(name, btn) {
+  document.querySelectorAll('.admin-section').forEach(s => s.classList.remove('active'));
+  document.getElementById('section-' + name).classList.add('active');
+  document.querySelectorAll('.sidebar-item').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.admin-mobile-tab').forEach(b => b.classList.remove('active'));
+  if (btn) {
+    btn.classList.add('active');
+    // Also sync sidebar/mobile
+    const allBtns = document.querySelectorAll(`.sidebar-item, .admin-mobile-tab`);
+    allBtns.forEach(b => {
+      if (b !== btn && b.onclick && b.onclick.toString().includes(`'${name}'`)) {
+        b.classList.add('active');
+      }
+    });
+  }
+  if (name === 'dashboard') renderAdminDashboard();
+  if (name === 'listas') renderAdminLists();
+  if (name === 'relatorios') renderReports();
+}
+
+// ═══════════════════════════════════════════════════════════════
+// ADMIN — DASHBOARD
+// ═══════════════════════════════════════════════════════════════
+function renderAdminDashboard() {
+  const data = loadData();
+  const lists = data.lists || [];
+  const selections = data.selections || [];
+  const totalItems = lists.reduce((a, l) => a + (l.items || []).length, 0);
+  const reservedItems = lists.reduce((a, l) => a + (l.items || []).filter(i => i.reserved).length, 0);
+  const uniqueParticipants = new Set(selections.map(s => s.participantName)).size;
+
+  document.getElementById('admin-stats').innerHTML = `
+    <div class="stat-card"><div class="stat-value">${lists.length}</div><div class="stat-label">Listas</div></div>
+    <div class="stat-card"><div class="stat-value">${totalItems - reservedItems}</div><div class="stat-label" style="color:var(--success)">Disponíveis</div></div>
+    <div class="stat-card"><div class="stat-value" style="color:var(--danger)">${reservedItems}</div><div class="stat-label">Reservados</div></div>
+    <div class="stat-card"><div class="stat-value" style="color:var(--secondary)">${uniqueParticipants}</div><div class="stat-label">Participantes</div></div>
+  `;
+
+  const recent = [...selections].sort((a, b) => b.timestamp - a.timestamp).slice(0, 10);
+  const tbody = document.getElementById('recent-selections-tbody');
+  tbody.innerHTML = recent.length === 0
+    ? `<tr><td colspan="4" class="text-center text-muted" style="padding:24px">Nenhuma seleção ainda</td></tr>`
+    : recent.map(s => `<tr>
+        <td><strong>${escHtml(s.participantName)}</strong></td>
+        <td>${escHtml(s.itemName)}</td>
+        <td><span class="badge badge-primary">${escHtml(s.listName)}</span></td>
+        <td class="text-muted">${formatDate(s.timestamp)}</td>
+      </tr>`).join('');
+}
+
+// ═══════════════════════════════════════════════════════════════
+// ADMIN — LISTS
+// ═══════════════════════════════════════════════════════════════
+function renderAdminLists() {
+  const data = loadData();
+  const container = document.getElementById('admin-lists-container');
+  if (!data.lists || data.lists.length === 0) {
+    container.innerHTML = `<div class="empty">
+      <div class="empty-icon">📋</div>
+      <div class="empty-title">Nenhuma lista criada</div>
+      <div class="empty-desc">Clique em "Nova Lista" para começar.</div>
+    </div>`;
+    return;
+  }
+  container.innerHTML = data.lists.map(list => {
+    const items = list.items || [];
+    const reserved = items.filter(i => i.reserved).length;
+    const available = items.length - reserved;
+    const shareUrl = getShareUrl(list.id);
+    return `<div class="list-card">
+      <div class="list-card-header">
+        <div>
+          <div class="list-card-title">${escHtml(list.name)}</div>
+          ${list.description ? `<div class="card-subtitle">${escHtml(list.description)}</div>` : ''}
+        </div>
+        <span class="badge ${list.status === 'open' ? 'badge-success' : 'badge-danger'}">
+          ${list.status === 'open' ? '✅ Aberta' : '🔒 Encerrada'}
+        </span>
+      </div>
+      <div class="list-card-meta">
+        <span class="badge badge-muted">📦 ${items.length} itens</span>
+        <span class="badge badge-success">✅ ${available} disponíveis</span>
+        <span class="badge badge-danger">🔒 ${reserved} reservados</span>
+        <span class="badge badge-primary">👥 máx ${list.maxSelections >= 999 ? '∞' : list.maxSelections}/pessoa</span>
+      </div>
+      <div class="progress-bar mt-8">
+        <div class="progress-fill" style="width:${items.length > 0 ? Math.round(reserved/items.length*100) : 0}%"></div>
+      </div>
+      <div class="list-card-actions">
+        <button class="btn btn-primary btn-sm" onclick="openAdminListDetail('${list.id}')">✏️ Gerenciar</button>
+        <button class="btn btn-ghost btn-sm" onclick="copyToClipboard('${shareUrl}')">🔗 Copiar Link</button>
+        <a href="https://wa.me/?text=${encodeURIComponent('Acesse a lista: ' + shareUrl)}" target="_blank" class="btn btn-sm" style="background:#25D366;color:#fff;">📲 WhatsApp</a>
+        <button class="btn btn-ghost btn-sm" onclick="toggleListStatus('${list.id}')">${list.status === 'open' ? '🔒 Encerrar' : '🔓 Reabrir'}</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteList('${list.id}')">🗑️ Excluir</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function openNewListModal() {
+  document.getElementById('modal-list-title').textContent = 'Nova Lista';
+  document.getElementById('ml-name').value = '';
+  document.getElementById('ml-desc').value = '';
+  document.getElementById('ml-max').value = '1';
+  openModal('modal-list');
+}
+
+function saveNewList() {
+  const name = document.getElementById('ml-name').value.trim();
+  if (!name) { toast('Informe o nome da lista!', 'error'); return; }
+  const data = loadData();
+  const newList = {
+    id: uuid(),
+    name,
+    description: document.getElementById('ml-desc').value.trim(),
+    maxSelections: parseInt(document.getElementById('ml-max').value),
+    status: 'open',
+    createdAt: Date.now(),
+    items: []
+  };
+  data.lists.push(newList);
+  saveData(data);
+  closeModal('modal-list');
+  renderAdminLists();
+  renderAdminDashboard();
+  toast('Lista criada! 🎉', 'success');
+}
+
+function deleteList(listId) {
+  if (!confirm('Excluir esta lista? Todas as seleções também serão removidas.')) return;
+  const data = loadData();
+  data.lists = data.lists.filter(l => l.id !== listId);
+  data.selections = (data.selections || []).filter(s => s.listId !== listId);
+  saveData(data);
+  renderAdminLists();
+  renderAdminDashboard();
+  toast('Lista excluída.', 'info');
+}
+
+function toggleListStatus(listId) {
+  const data = loadData();
+  const list = data.lists.find(l => l.id === listId);
+  if (list) {
+    list.status = list.status === 'open' ? 'closed' : 'open';
+    saveData(data);
+    renderAdminLists();
+    toast(`Lista ${list.status === 'open' ? 'reaberta' : 'encerrada'}!`, 'info');
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// ADMIN — LIST DETAIL
+// ═══════════════════════════════════════════════════════════════
+function openAdminListDetail(listId) {
+  state.editingListId = listId;
+  showPage('page-admin-list');
+  renderDetailPage(listId);
+}
+
+function renderDetailPage(listId) {
+  const list = getListById(listId);
+  if (!list) return;
+
+  document.getElementById('detail-list-name').textContent = list.name;
+  document.getElementById('detail-status-badge').innerHTML =
+    `<span class="badge ${list.status === 'open' ? 'badge-success' : 'badge-danger'}">${list.status === 'open' ? '✅ Aberta' : '🔒 Encerrada'}</span>`;
+
+  const shareUrl = getShareUrl(listId);
+  document.getElementById('detail-share-url').textContent = shareUrl;
+  document.getElementById('detail-whatsapp-btn').href =
+    `https://wa.me/?text=${encodeURIComponent('Acesse a lista: ' + shareUrl)}`;
+
+  const items = list.items || [];
+  const reserved = items.filter(i => i.reserved).length;
+  const available = items.length - reserved;
+  const data = loadData();
+  const listSels = (data.selections || []).filter(s => s.listId === listId);
+  const participants = new Set(listSels.map(s => s.participantName)).size;
+
+  document.getElementById('detail-stats').innerHTML = `
+    <div class="stat-card"><div class="stat-value">${items.length}</div><div class="stat-label">Total Itens</div></div>
+    <div class="stat-card"><div class="stat-value" style="color:var(--success)">${available}</div><div class="stat-label">Disponíveis</div></div>
+    <div class="stat-card"><div class="stat-value" style="color:var(--danger)">${reserved}</div><div class="stat-label">Reservados</div></div>
+    <div class="stat-card"><div class="stat-value" style="color:var(--secondary)">${participants}</div><div class="stat-label">Participantes</div></div>
+  `;
+
+  renderDetailItems(list);
+  renderDetailSelections(list, listSels);
+
+  // Fill settings
+  document.getElementById('edit-list-name').value = list.name;
+  document.getElementById('edit-list-desc').value = list.description || '';
+  document.getElementById('edit-list-max').value = list.maxSelections >= 999 ? 999 : list.maxSelections;
+  const openSwitch = document.getElementById('edit-list-open');
+  openSwitch.checked = list.status === 'open';
+  openSwitch.onchange = () => {
+    document.getElementById('list-open-label').textContent = openSwitch.checked ? 'Lista Aberta' : 'Lista Encerrada';
+  };
+  document.getElementById('list-open-label').textContent = list.status === 'open' ? 'Lista Aberta' : 'Lista Encerrada';
+}
+
+function renderDetailItems(list) {
+  const container = document.getElementById('admin-items-container');
+  if (!list.items || list.items.length === 0) {
+    container.innerHTML = `<div class="empty"><div class="empty-icon">📦</div><div class="empty-title">Nenhum item</div><div class="empty-desc">Adicione itens à lista para começar.</div></div>`;
+    return;
+  }
+  container.innerHTML = list.items.map(item => `
+    <div class="item-card ${item.reserved ? 'reserved' : ''}" style="cursor:default;">
+      <div class="item-icon">${item.emoji || '📦'}</div>
+      <div class="item-info">
+        <div class="item-name">${escHtml(item.name)}</div>
+        ${item.description ? `<div class="item-desc">${escHtml(item.description)}</div>` : ''}
+        ${item.reserved ? `<div class="reserved-by">🔒 Reservado por <strong>${escHtml(item.reservedBy?.name || '?')}</strong> em ${formatDate(item.reservedBy?.timestamp)}</div>` : '<div class="reserved-by" style="color:var(--success)">✅ Disponível</div>'}
+      </div>
+      <div class="item-action flex-gap">
+        ${item.reserved ? `<button class="btn btn-warning btn-sm" onclick="releaseItem('${list.id}','${item.id}')">🔓 Liberar</button>` : ''}
+        <button class="btn btn-ghost btn-sm" onclick="openEditItemModal('${item.id}')">✏️</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteItem('${list.id}','${item.id}')">🗑️</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderDetailSelections(list, selections) {
+  const tbody = document.getElementById('detail-selections-tbody');
+  tbody.innerHTML = selections.length === 0
+    ? `<tr><td colspan="4" class="text-center text-muted" style="padding:24px">Nenhuma seleção ainda</td></tr>`
+    : [...selections].sort((a, b) => b.timestamp - a.timestamp).map(s => `
+      <tr>
+        <td><strong>${escHtml(s.participantName)}</strong></td>
+        <td>${escHtml(s.itemName)}</td>
+        <td class="text-muted">${formatDate(s.timestamp)}</td>
+        <td><button class="btn btn-warning btn-sm" onclick="releaseItem('${list.id}','${s.itemId}')">🔓 Liberar</button></td>
+      </tr>`).join('');
+}
+
+function openNewItemModal() {
+  document.getElementById('modal-item-title').textContent = 'Novo Item';
+  document.getElementById('mi-id').value = '';
+  document.getElementById('mi-name').value = '';
+  document.getElementById('mi-desc').value = '';
+  document.getElementById('mi-emoji').value = '';
+  state.editingItemId = null;
+  openModal('modal-item');
+}
+
+function openEditItemModal(itemId) {
+  const list = getListById(state.editingListId);
+  const item = list?.items.find(i => i.id === itemId);
+  if (!item) return;
+  document.getElementById('modal-item-title').textContent = 'Editar Item';
+  document.getElementById('mi-id').value = item.id;
+  document.getElementById('mi-name').value = item.name;
+  document.getElementById('mi-desc').value = item.description || '';
+  document.getElementById('mi-emoji').value = item.emoji || '';
+  state.editingItemId = itemId;
+  openModal('modal-item');
+}
+
+function saveItem() {
+  const name = document.getElementById('mi-name').value.trim();
+  if (!name) { toast('Informe o nome do item!', 'error'); return; }
+  const data = loadData();
+  const listIdx = data.lists.findIndex(l => l.id === state.editingListId);
+  if (listIdx === -1) return;
+
+  const itemData = {
+    name,
+    description: document.getElementById('mi-desc').value.trim(),
+    emoji: document.getElementById('mi-emoji').value.trim() || '📦'
+  };
+
+  if (state.editingItemId) {
+    const itemIdx = data.lists[listIdx].items.findIndex(i => i.id === state.editingItemId);
+    if (itemIdx !== -1) {
+      data.lists[listIdx].items[itemIdx] = { ...data.lists[listIdx].items[itemIdx], ...itemData };
+    }
+    toast('Item atualizado!', 'success');
+  } else {
+    data.lists[listIdx].items.push({ id: uuid(), ...itemData, reserved: false, reservedBy: null });
+    toast('Item adicionado!', 'success');
+  }
+
+  saveData(data);
+  closeModal('modal-item');
+  renderDetailPage(state.editingListId);
+}
+
+function deleteItem(listId, itemId) {
+  if (!confirm('Excluir este item?')) return;
+  const data = loadData();
+  const list = data.lists.find(l => l.id === listId);
+  if (!list) return;
+  list.items = list.items.filter(i => i.id !== itemId);
+  data.selections = (data.selections || []).filter(s => !(s.listId === listId && s.itemId === itemId));
+  saveData(data);
+  renderDetailPage(listId);
+  toast('Item excluído.', 'info');
+}
+
+function releaseItem(listId, itemId) {
+  if (!confirm('Liberar este item? Ele ficará disponível novamente para seleção.')) return;
+  const data = loadData();
+  const list = data.lists.find(l => l.id === listId);
+  if (!list) return;
+  const item = list.items.find(i => i.id === itemId);
+  if (item) {
+    item.reserved = false;
+    item.reservedBy = null;
+  }
+  data.selections = (data.selections || []).filter(s => !(s.listId === listId && s.itemId === itemId));
+  saveData(data);
+  renderDetailPage(listId);
+  toast('Item liberado!', 'success');
+}
+
+function saveListSettings() {
+  const name = document.getElementById('edit-list-name').value.trim();
+  if (!name) { toast('Informe o nome da lista!', 'error'); return; }
+  const data = loadData();
+  const list = data.lists.find(l => l.id === state.editingListId);
+  if (!list) return;
+  list.name = name;
+  list.description = document.getElementById('edit-list-desc').value.trim();
+  list.maxSelections = parseInt(document.getElementById('edit-list-max').value);
+  list.status = document.getElementById('edit-list-open').checked ? 'open' : 'closed';
+  saveData(data);
+  renderDetailPage(state.editingListId);
+  toast('Configurações salvas!', 'success');
+}
+
+function deleteCurrentList() {
+  if (!confirm('Excluir esta lista permanentemente?')) return;
+  deleteList(state.editingListId);
+  showPage('page-admin');
+  switchAdminSection('listas');
+}
+
+function copyListLink() {
+  const url = getShareUrl(state.editingListId);
+  copyToClipboard(url);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// ADMIN — REPORTS & EXPORT
+// ═══════════════════════════════════════════════════════════════
+function renderReports() {
+  const data = loadData();
+  const filter = document.getElementById('report-filter');
+  if (!filter) return;
+
+  // Guardar valor selecionado antes de re-popular
+  const previousVal = filter.value;
+  filter.innerHTML = '<option value="">Todas as listas</option>' +
+    (data.lists || []).map(l => '<option value="' + l.id + '">' + escHtml(l.name) + '</option>').join('');
+  // Restaurar seleção anterior se ainda existir
+  if (previousVal) filter.value = previousVal;
+
+  const listId = filter.value;
+  let selections = data.selections || [];
+  if (listId) selections = selections.filter(s => s.listId === listId);
+  selections = [...selections].sort((a, b) => b.timestamp - a.timestamp);
+
+  const tbody = document.getElementById('report-tbody');
+  if (!tbody) return;
+  tbody.innerHTML = selections.length === 0
+    ? '<tr><td colspan="4" class="text-center text-muted" style="padding:24px">Nenhuma seleção registrada ainda</td></tr>'
+    : selections.map(s =>
+        '<tr>'
+        + '<td><strong>' + escHtml(s.participantName) + '</strong></td>'
+        + '<td>' + escHtml(s.itemName) + '</td>'
+        + '<td><span class="badge badge-primary">' + escHtml(s.listName) + '</span></td>'
+        + '<td class="text-muted">' + formatDate(s.timestamp) + '</td>'
+        + '</tr>'
+      ).join('');
+}
+
+function getReportData() {
+  const data = loadData();
+  const listId = document.getElementById('report-filter').value;
+  let selections = data.selections || [];
+  if (listId) selections = selections.filter(s => s.listId === listId);
+  return [...selections].sort((a, b) => b.timestamp - a.timestamp);
+}
+
+function exportExcel() {
+  const rows = getReportData();
+  if (rows.length === 0) { toast('Nenhum dado para exportar!', 'error'); return; }
+  const ws_data = [
+    ['Participante', 'Item', 'Lista', 'Data/Hora'],
+    ...rows.map(s => [s.participantName, s.itemName, s.listName, formatDate(s.timestamp)])
+  ];
+  const wb = XLSX.utils.book_new();
+  const ws = XLSX.utils.aoa_to_sheet(ws_data);
+  ws['!cols'] = [{ wch: 25 }, { wch: 30 }, { wch: 25 }, { wch: 20 }];
+  XLSX.utils.book_append_sheet(wb, ws, 'Relatório');
+  XLSX.writeFile(wb, 'relatorio_listafacil.xlsx');
+  toast('Excel exportado!', 'success');
+}
+
+function exportPDF() {
+  const rows = getReportData();
+  if (rows.length === 0) { toast('Nenhum dado para exportar!', 'error'); return; }
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF();
+  doc.setFontSize(18);
+  doc.setTextColor(108, 99, 255);
+  doc.text('ListaFácil — Relatório de Seleções', 14, 20);
+  doc.setFontSize(10);
+  doc.setTextColor(100);
+  doc.text(`Gerado em: ${formatDate(Date.now())}`, 14, 28);
+  doc.autoTable({
+    head: [['Participante', 'Item', 'Lista', 'Data/Hora']],
+    body: rows.map(s => [s.participantName, s.itemName, s.listName, formatDate(s.timestamp)]),
+    startY: 34,
+    styles: { fontSize: 9, cellPadding: 4 },
+    headStyles: { fillColor: [108, 99, 255], textColor: 255, fontStyle: 'bold' },
+    alternateRowStyles: { fillColor: [244, 246, 255] }
+  });
+  doc.save('relatorio_listafacil.pdf');
+  toast('PDF exportado!', 'success');
+}
+
+// ═══════════════════════════════════════════════════════════════
+// DETAIL PAGE TABS
+// ═══════════════════════════════════════════════════════════════
+function switchDetailTab(name, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  if (btn) btn.classList.add('active');
+}
+
+// ═══════════════════════════════════════════════════════════════
+// UTILS
+// ═══════════════════════════════════════════════════════════════
+function getShareUrl(listId) {
+  const base = window.location.origin + window.location.pathname;
+  return `${base}#list/${listId}`;
+}
+
+function copyToClipboard(text) {
+  navigator.clipboard.writeText(text).then(() => toast('Link copiado! 📋', 'success')).catch(() => {
+    const el = document.createElement('textarea');
+    el.value = text; document.body.appendChild(el);
+    el.select(); document.execCommand('copy'); document.body.removeChild(el);
+    toast('Link copiado! 📋', 'success');
+  });
+}
+
+function escHtml(str) {
+  return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function toast(msg, type = 'info', duration = 3000) {
+  const container = document.getElementById('toast-container');
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  el.innerHTML = msg;
+  container.appendChild(el);
+  setTimeout(() => {
+    el.style.animation = 'toastOut .3s ease forwards';
+    setTimeout(() => el.remove(), 300);
+  }, duration);
+}
+
+function openModal(id) {
+  document.getElementById(id).classList.add('open');
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+function closeModalIfBg(e, id) {
+  if (e.target.id === id) closeModal(id);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// INIT — Seed demo data if empty
+// ═══════════════════════════════════════════════════════════════
+(function init() {
+  const data = loadData();
+  if (data.lists.length === 0) {
+    // Create a sample list
+    const sampleList = {
+      id: uuid(),
+      name: '🍖 Churrasco de Confraternização',
+      description: 'Cada um traz um item para o churrasco do final de ano!',
+      maxSelections: 1,
+      status: 'open',
+      createdAt: Date.now(),
+      items: [
+        { id: uuid(), name: 'Picanha 2kg', description: 'Carne para o churrasco', emoji: '🥩', reserved: false, reservedBy: null },
+        { id: uuid(), name: 'Frango', description: 'Para a grelha', emoji: '🍗', reserved: false, reservedBy: null },
+        { id: uuid(), name: 'Linguiça', description: 'Toscana ou calabresa', emoji: '🌭', reserved: false, reservedBy: null },
+        { id: uuid(), name: 'Refrigerante 2L', description: 'Coca-Cola ou Guaraná', emoji: '🥤', reserved: false, reservedBy: null },
+        { id: uuid(), name: 'Cerveja (12 unidades)', description: 'Pode ser long neck', emoji: '🍺', reserved: false, reservedBy: null },
+        { id: uuid(), name: 'Carvão 5kg', description: 'Para a churrasqueira', emoji: '🪵', reserved: false, reservedBy: null },
+        { id: uuid(), name: 'Pão de Alho', description: '1 pacote', emoji: '🧄', reserved: false, reservedBy: null },
+        { id: uuid(), name: 'Farofa', description: 'Farofa pronta ou caseira', emoji: '🫙', reserved: false, reservedBy: null },
+        { id: uuid(), name: 'Vinagrete', description: 'Tomate, cebola e cheiro-verde', emoji: '🥗', reserved: false, reservedBy: null },
+        { id: uuid(), name: 'Sobremesa', description: 'Fica à escolha', emoji: '🍰', reserved: false, reservedBy: null },
+      ]
+    };
+    data.lists.push(sampleList);
+    saveData(data);
+  }
+})();
+</script>
+</body>
+</html>
+</invoking>
